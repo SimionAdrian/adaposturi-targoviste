@@ -16,7 +16,7 @@ html,body{height:100%;margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI"
 #side header{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
 h1{font-size:17px;margin:0 0 2px}
 .sub{color:var(--mut);font-size:12px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px 16px}
 .stat{border:1px solid var(--line);border-radius:8px;padding:8px}
 .stat b{display:block;font-size:20px;line-height:1.1}
 .stat span{font-size:11px;color:var(--mut)}
@@ -53,7 +53,8 @@ h1{font-size:17px;margin:0 0 2px}
  #side.open footer{display:block}
  #tog{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:#fff;padding:12px 16px;font:600 14px system-ui,-apple-system,sans-serif;color:var(--fg);border-radius:14px 14px 0 0}
  #tog span{color:var(--mut);font-weight:500;font-size:12px}
- .stats{padding:0 16px 10px}
+ .stats{grid-template-columns:repeat(4,1fr);gap:5px;padding:0 10px 10px}
+ .stat span{font-size:10px;line-height:1.15;display:block}
  .stat{padding:5px 8px}.stat b{font-size:16px}
  #side.open .stats{padding-top:0}
  .ctl input[type=search]{font-size:16px}
@@ -72,8 +73,9 @@ h1{font-size:17px;margin:0 0 2px}
   </header>
   <div class="stats">
    <div class="stat"><b id="sN">–</b><span>adăposturi</span></div>
-   <div class="stat"><b id="sC">–</b><span>locuri (persoane)</span></div>
-   <div class="stat"><b id="sF">–</b><span>cel puțin parțial funcționale</span></div>
+   <div class="stat"><b id="sC">–</b><span>locuri</span></div>
+   <div class="stat"><b id="sNf" style="color:#d92d20">–</b><span>nefuncționale</span></div>
+   <div class="stat"><b id="sP" style="color:#f79009">–</b><span>parțial funcționale</span></div>
   </div>
   <div class="ctl">
    <input id="q" type="search" placeholder="Caută după adresă sau ID…">
@@ -133,7 +135,9 @@ function render(fit){
   cluster.clearLayers();cluster.addLayers(vis.map(i=>i.m));
   document.getElementById('sN').textContent=vis.length;
   document.getElementById('sC').textContent=vis.reduce((a,i)=>a+(i.p.CAPACITATE_PERS||0),0).toLocaleString('ro-RO');
-  document.getElementById('sF').textContent=vis.filter(i=>/func/i.test(i.p.STARE_IGSU||'')&&!/^Nefunc/i.test(i.p.STARE_IGSU)).length;
+  const cnt=s=>vis.filter(i=>i.p.STARE_IGSU===s).length;
+  document.getElementById('sNf').textContent=cnt('Nefuncțional');
+  document.getElementById('sP').textContent=cnt('Parțial-funcțional');
   list.innerHTML='';
   vis.slice().sort((a,b)=>a.p.ADRESA.localeCompare(b.p.ADRESA,'ro')).forEach(i=>{
     const d=document.createElement('div');d.className='item';
