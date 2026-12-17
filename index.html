@@ -155,7 +155,7 @@ map.fitBounds(HOME);
 const homeCtl=L.control({position:'topleft'});
 homeCtl.onAdd=()=>{const b=L.DomUtil.create('button','homebtn');b.type='button';b.innerHTML='⌂ Înapoi la start';
  L.DomEvent.disableClickPropagation(b);
- b.onclick=()=>{map.closePopup();if(side.classList.contains('open'))setOpen(false);setTimeout(()=>{map.invalidateSize();map.fitBounds(HOME)},mobile()?200:0)};return b};
+ b.onclick=()=>{map.closePopup();q.value='';states.forEach(s=>on.add(s));document.querySelectorAll('#chips input').forEach(c=>{c.checked=true;c.parentElement.classList.remove('off')});render(false);list.scrollTop=0;if(side.classList.contains('open'))setOpen(false);setTimeout(()=>{map.invalidateSize();map.fitBounds(HOME)},mobile()?200:0)};return b};
 homeCtl.addTo(map);
 
 const lg=L.control({position:'bottomright'});
