@@ -40,6 +40,7 @@ h1{font-size:17px;margin:0 0 2px}
 .pop td{padding:2px 8px 2px 0;vertical-align:top}
 .pop td:first-child{color:var(--mut);white-space:nowrap}
 .badge{display:inline-block;padding:1px 8px;border-radius:999px;color:#fff;font-size:11.5px}
+.cl{background:#475467;color:#fff;border:3px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 13px system-ui,sans-serif;box-shadow:0 1px 5px #0005}
 #tog{display:none}
 @media(max-width:760px){
  #app{flex-direction:column;height:100dvh}
@@ -94,7 +95,9 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 
 const map=L.map('map',{zoomControl:true}).setView([44.9285,25.455],14);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
-const cluster=L.markerClusterGroup({maxClusterRadius:35,spiderfyOnMaxZoom:true,showCoverageOnHover:false}).addTo(map);
+const cluster=L.markerClusterGroup({maxClusterRadius:35,
+  iconCreateFunction:c=>{const n=c.getChildCount(),s=n<10?34:n<50?40:46;
+   return L.divIcon({html:'<div class="cl" style="width:'+s+'px;height:'+s+'px">'+n+'</div>',className:'',iconSize:[s,s]})},spiderfyOnMaxZoom:true,showCoverageOnHover:false}).addTo(map);
 
 const items=DATA.features.map(f=>{
   const p=f.properties,[lng,lat]=f.geometry.coordinates;
@@ -145,7 +148,7 @@ map.fitBounds(L.latLngBounds(items.map(i=>[i.lat,i.lng])).pad(.1));
 
 const lg=L.control({position:'bottomright'});
 lg.onAdd=()=>{const d=L.DomUtil.create('div');d.style.cssText='background:#fff;padding:8px 10px;border-radius:8px;box-shadow:0 1px 4px #0003;font-size:12px';
- d.innerHTML='<b>Stare</b><br>'+Object.entries(COL).map(([k,v])=>`<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${v};margin-right:6px"></i>${k}`).join('<br>')+'<div style="color:#667085;margin-top:4px">Mărimea = capacitatea</div>';return d};
+ d.innerHTML='<b>Stare adăpost</b><br>'+Object.entries(COL).filter(([k])=>states.includes(k)).map(([k,v])=>`<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${v};margin-right:6px"></i>${k}`).join('<br>')+'<div style="color:#667085;margin-top:4px">Mărimea punctului = capacitatea</div><div style="margin-top:6px"><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#475467;margin-right:6px;vertical-align:-2px"></i>Grup de adăposturi<br><span style="color:#667085">(număr; zoom pentru detaliu)</span></div>';return d};
 lg.addTo(map);
 </script>
 </body>
