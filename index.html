@@ -42,16 +42,29 @@ h1{font-size:17px;margin:0 0 2px}
 .badge{display:inline-block;padding:1px 8px;border-radius:999px;color:#fff;font-size:11.5px}
 #tog{display:none}
 @media(max-width:760px){
- #app{flex-direction:column-reverse}
- #side{width:100%;height:42%;border-right:0;border-top:1px solid var(--line)}
- #map{height:58%;flex:none}
- .stats{padding:8px 16px}
+ #app{flex-direction:column;height:100dvh}
+ #map{flex:1;min-height:0;width:100%}
+ #side{width:100%;flex:none;height:auto;border-right:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -2px 10px #0002;padding-bottom:env(safe-area-inset-bottom)}
+ #side.open{height:68dvh}
+ #side header,.ctl,#list,#side footer{display:none}
+ #side.open .ctl{display:block}
+ #side.open #list{display:block;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+ #side.open footer{display:block}
+ #tog{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:#fff;padding:12px 16px;font:600 14px system-ui,-apple-system,sans-serif;color:var(--fg);border-radius:14px 14px 0 0}
+ #tog span{color:var(--mut);font-weight:500;font-size:12px}
+ .stats{padding:0 16px 10px}
+ .stat{padding:5px 8px}.stat b{font-size:16px}
+ #side.open .stats{padding-top:0}
+ .ctl input[type=search]{font-size:16px}
+ .item{padding:12px 16px}
+ .leaflet-control-container .leaflet-bottom.leaflet-right{margin-bottom:0}
 }
 </style>
 </head>
 <body>
 <div id="app">
  <aside id="side">
+  <button id="tog" type="button"><div>Adăposturi protecție civilă</div><span id="togt">▲ Listă și filtre</span></button>
   <header>
    <h1>Adăposturi de protecție civilă</h1>
    <div class="sub">Municipiul Târgoviște, jud. Dâmbovița</div>
@@ -105,6 +118,11 @@ states.forEach(s=>{
 });
 const q=document.getElementById('q');q.oninput=()=>render(true);
 const list=document.getElementById('list');
+const side=document.getElementById('side'),togt=document.getElementById('togt');
+function setOpen(o){side.classList.toggle('open',o);togt.textContent=o?'▼ Închide':'▲ Listă și filtre';setTimeout(()=>map.invalidateSize(),150)}
+document.getElementById('tog').onclick=()=>setOpen(!side.classList.contains('open'));
+const mobile=()=>matchMedia('(max-width:760px)').matches;
+
 
 function render(fit){
   const t=norm(q.value.trim());
@@ -117,7 +135,7 @@ function render(fit){
   vis.slice().sort((a,b)=>a.p.ADRESA.localeCompare(b.p.ADRESA,'ro')).forEach(i=>{
     const d=document.createElement('div');d.className='item';
     d.innerHTML=`<i style="background:${col(i.p.STARE_IGSU)}"></i><div><div class="a">${esc(i.p.ADRESA)}</div><div class="m">${esc(i.p.STARE_IGSU||'')} · ${i.p.CAPACITATE_PERS??'?'} pers.${i.p.TIP_IGSU?' · '+esc(i.p.TIP_IGSU):''}</div></div>`;
-    d.onclick=()=>{cluster.zoomToShowLayer(i.m,()=>i.m.openPopup())};
+    d.onclick=()=>{if(mobile())setOpen(false);setTimeout(()=>{map.invalidateSize();cluster.zoomToShowLayer(i.m,()=>i.m.openPopup())},mobile()?250:0)};
     list.appendChild(d);
   });
   if(fit&&vis.length)map.fitBounds(L.latLngBounds(vis.map(i=>[i.lat,i.lng])).pad(.2),{maxZoom:17});
