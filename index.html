@@ -133,11 +133,12 @@ const mobile=()=>matchMedia('(max-width:760px)').matches;
 
 function render(fit){
   const t=norm(q.value.trim());
-  const vis=items.filter(i=>on.has(i.p.STARE_IGSU||'necunoscut')&&(!t||i.text.includes(t)));
-  cluster.clearLayers();cluster.addLayers(vis.map(i=>i.m));
-  document.getElementById('sN').textContent=vis.length;
-  document.getElementById('sC').textContent=vis.reduce((a,i)=>a+(i.p.CAPACITATE_PERS||0),0).toLocaleString('ro-RO');
-  const cnt=s=>vis.filter(i=>i.p.STARE_IGSU===s).length;
+  const visMap=items.filter(i=>on.has(i.p.STARE_IGSU||'necunoscut'));
+  const vis=visMap.filter(i=>!t||i.text.includes(t));
+  cluster.clearLayers();cluster.addLayers(visMap.map(i=>i.m));
+  document.getElementById('sN').textContent=visMap.length;
+  document.getElementById('sC').textContent=visMap.reduce((a,i)=>a+(i.p.CAPACITATE_PERS||0),0).toLocaleString('ro-RO');
+  const cnt=s=>visMap.filter(i=>i.p.STARE_IGSU===s).length;
   document.getElementById('sNf').textContent=cnt('Nefuncțional');
   document.getElementById('sP').textContent=cnt('Parțial-funcțional');
   list.innerHTML='';
